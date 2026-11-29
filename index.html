@@ -165,7 +165,7 @@ img.prev{width:100%;border:1px solid #ccd8d0;border-radius:8px;margin-top:8px}
  <div class="cdNote">Máy đọc phiếu nhiều khung hình liên tiếp. Chỉ nhận điểm khi <b>các lần đọc giống nhau</b>; nếu lệch, máy báo "đọc không ổn định" và không tự lưu.</div>
  <div class="cdRow"><span>Vừa chấm vừa xem kết quả</span><label class="sw"><input type="checkbox" id="cdXem" checked><span></span></label></div>
  <div class="cdNote">Bật: hiện điểm và ảnh bài sau mỗi phiếu, GV bấm lưu. Tắt: phiếu đọc tốt được <b>tự lưu và quét tiếp</b> (chỉ hiện tên + điểm ở dòng trên); phiếu có lỗi/cảnh báo vẫn dừng lại cho GV xem.</div>
- <button type="button" class="main" id="cdDong" style="width:100%;margin-top:14px">Xong</button>
+ <div class="cdRow"><span>Độ nhạy tô</span><select id="cdNhay" style="width:auto;font-size:16px"><option value="0">Chuẩn (theo mẫu)</option><option value="1">Nhạy – tô nhạt</option><option value="2">Rất nhạy – tô rất nhạt</option></select></div>  <div class="cdNote">Dùng khi HS tô <b>bút chì nhạt</b> làm máy bỏ sót ô. Chỉ nâng khi cần: quá nhạy có thể nhận nhầm <b>vết tẩy chưa sạch</b> (máy sẽ báo chọn 2 đáp án). Chấm xong lớp tô nhạt nhớ đặt lại <b>Chuẩn</b>.</div>  <button type="button" class="main" id="cdDong" style="width:100%;margin-top:14px">Xong</button>
 </div></div>
 <div id="man" class="hide">
  <div class="mhead">✋ <b>Đặt 4 góc:</b> kéo 4 dấu tròn vào <b>giữa 4 ô vuông đen ở 4 góc phiếu</b> — 1 trên-trái · 2 trên-phải · 3 dưới-trái · 4 dưới-phải (theo chiều chữ đọc xuôi).<br><span style="color:#9fd3ff">Khung xanh dương</span> = vùng máy đọc, <span style="color:#7dff9a">vòng xanh lá</span> = ô máy thấy ĐÃ TÔ, <span style="color:#ffb547">cam</span> = tô mờ. Chỉnh đến khi vòng xanh lá nằm đúng các ô đã tô.
@@ -259,14 +259,14 @@ function align(cv){
 function gEff(A){if(A.gE!=null)return A.gE;const d=A.im.data,W=A.W,H=A.H,v=[];
  for(let y=Math.floor(H*.1);y<H*.9;y+=12)for(let x=Math.floor(W*.1);x<W*.9;x+=12){const k=(y*W+x)*4;v.push(.299*d[k]+.587*d[k+1]+.114*d[k+2]);}
  v.sort((a,b)=>a-b);const paper=v.length?v[Math.floor(v.length*.7)]:230;
- A.paper=paper;A.gE=Math.max(S.th.gray,Math.min(200,Math.round(paper*.78)));return A.gE;}
+ A.paper=paper;A.gE=Math.max(thE().gray,Math.min(200,Math.round(paper*.78)));return A.gE;}
 function zoneGrid(z,A,overlay){
  const g=geom(z),pts=centers(z),cells=[];
  pts.forEach(p=>{let ratio=0,sx=0,sy=0,rx=0;
   if(A&&A.ok){const o=(A.zoff&&A.zoff.get(z))||{x:0,y:0};const q=applyH(A.Hps,(p.x+o.x)*A.pageW,(p.y+o.y)*A.pageH);sx=q.x;sy=q.y;rx=Math.max(2,p.dx*A.pageW*A.sX*.28);const ry=Math.max(2,p.dy*A.pageH*A.sY*.28);ratio=measure(A.im,A.W,A.H,sx,sy,rx,ry,gEff(A));}
   cells.push({r:p.r,c:p.c,ratio,x:sx,y:sy,rx});});
  const sorted=cells.map(c=>c.ratio).sort((a,b)=>a-b),base=sorted.length?sorted[Math.floor(sorted.length*.3)]:0;
- cells.forEach(c=>{c.st=(c.ratio>=S.th.fill&&c.ratio>=base+.15)?'F':(c.ratio>=S.th.faint&&c.ratio>=base+.08)?'W':'';if(overlay&&c.st)overlay.push(c);});
+ const T=thE();cells.forEach(c=>{c.st=(c.ratio>=T.fill&&c.ratio>=base+T.kc)?'F':(c.ratio>=T.faint&&c.ratio>=base+.06)?'W':'';if(overlay&&c.st)overlay.push(c);});
  return{rows:g.rows,cols:g.cols,cell:(r,c)=>cells[r*g.cols+c]||{st:'',ratio:0}};
 }
 /* Tự "hút" khung từng vùng vào đúng hàng ô (bù sai lệch nhỏ của mẫu phiếu / giấy cong khi chụp) */
@@ -1052,7 +1052,7 @@ function manGuess(){const D=cornerDefs(),src=M.src;if(!D)return;
  let A=globalAlign(normalizeLight(src));if(!A.ok)A=globalAlign(src);
  if(A.ok){if(A.ori===180){M.src=rotateCv(src,180);M.work=null;return manGuess();}M.pts=D.map(p=>applyH(A.Hps,p.x,p.y));return true;}
  const W=src.width,H=src.height;M.pts=[{x:W*.12,y:H*.1},{x:W*.88,y:H*.1},{x:W*.12,y:H*.9},{x:W*.88,y:H*.9}];return false;}
-function openManual(sh,fromLive){const src=sh.base||sh.cvUsed;if(!src){alert('Không có ảnh để đặt góc. Hãy chụp lại.');return;}
+function openManual(sh,fromLive){try{const v=thE().fill;$('manTh').value=v.toFixed(2);$('manThV').textContent=v.toFixed(2);}catch(e){}const src=sh.base||sh.cvUsed;if(!src){alert('Không có ảnh để đặt góc. Hãy chụp lại.');return;}
  M.sh=sh;M.fromLive=!!fromLive;const sc=Math.min(1,1600/Math.max(src.width,src.height));const c=document.createElement('canvas');c.width=Math.round(src.width*sc);c.height=Math.round(src.height*sc);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
  M.src=c;M.work=null;M.ov=null;show('man',true);manGuess();manDecode();}
 function manDraw(){const cv=$('manCv'),src=M.src;cv.width=src.width;cv.height=src.height;const g=cv.getContext('2d');g.drawImage(src,0,0);
@@ -1082,7 +1082,7 @@ function manLoupe(q){const L=$('manLoupe'),g=L.getContext('2d'),r=40*M.src.width
 $('manRot').onclick=()=>{M.src=rotateCv(M.src,90);M.work=null;manGuess();manDecode();};
 $('manFlip').onclick=()=>{flipToggle();M.src=rotateCv(M.src,180);M.work=null;manGuess();manDecode();};
 $('manReset').onclick=()=>{const ok=manGuess();manDecode();if(!ok)alert('Không tự dò được 4 góc — hãy kéo tay 4 dấu tròn vào 4 ô vuông đen.');};
-$('manTh').oninput=()=>{S.th.fill=+$('manTh').value;S.th.faint=Math.max(.1,S.th.fill-.17);$('manThV').textContent=S.th.fill.toFixed(2);manDecode();};
+$('manTh').oninput=()=>{const d=ND_[CD.nhay]||ND_[0],v=+$('manTh').value;S.th.fill=v+d.f;S.th.faint=Math.max(.1,S.th.fill-.17);$('manThV').textContent=v.toFixed(2);manDecode();};
 $('manOv').onchange=manDraw;
 $('manCancel').onclick=()=>{show('man',false);if(M.fromLive&&L.stream){L.paused=false;L.hold=0;L.last=null;}};
 $('manOk').onclick=async()=>{const D=cornerDefs(),P=S.prep.profile,pageW=+P.page.widthPx||1656,pageH=+P.page.heightPx||2339,src=M.src,sh=M.sh;
@@ -1098,11 +1098,14 @@ function bindMan(sh){const b=$('btnMan');if(b)b.onclick=()=>openManual(sh,false)
 
 /* ================= CÀI ĐẶT QUÉT (lưu trên máy) ================= */
 const CD=(function(){let c={};try{c=JSON.parse(localStorage.getItem('omrDtCaiDat')||'{}')||{};}catch(e){}
- return {t:+c.t>0?+c.t:2,n:+c.n>=2?+c.n:3,xem:c.xem!==false};})();
+ return {t:+c.t>0?+c.t:2,n:+c.n>=2?+c.n:3,xem:c.xem!==false,nhay:[0,1,2].indexOf(+c.nhay)>=0?+c.nhay:0};})();
+/* Độ nhạy tô: 0 = theo mẫu phiếu, 1 = nhạy (bút chì nhạt), 2 = rất nhạy */
+const ND_=[{f:0,w:0,g:0},{f:.08,w:.05,g:15},{f:.13,w:.08,g:28}];
+function thE(){const d=(typeof CD!=='undefined'&&ND_[CD.nhay])||{f:0,w:0,g:0};return {fill:Math.max(.17,S.th.fill-d.f),faint:Math.max(.08,S.th.faint-d.w),gray:Math.min(205,S.th.gray+d.g),kc:.15-d.f*.5};}
 function cdLuu(){try{localStorage.setItem('omrDtCaiDat',JSON.stringify(CD));}catch(e){}cdHien();}
-function cdHien(){$('cdT').value=CD.t;$('cdTV').textContent=String(CD.t).replace('.',',')+' s';$('cdN').value=String(CD.n);$('cdXem').checked=CD.xem;
- $('cdTomTat').textContent=String(CD.t).replace('.',',')+' s · đọc '+CD.n+' lần · '+(CD.xem?'xem kết quả':'tự lưu, quét liên tục');}
-$('cdT').oninput=()=>{CD.t=+$('cdT').value;cdLuu();};$('cdN').onchange=()=>{CD.n=+$('cdN').value;cdLuu();};$('cdXem').onchange=()=>{CD.xem=$('cdXem').checked;cdLuu();};
+function cdHien(){$('cdT').value=CD.t;$('cdTV').textContent=String(CD.t).replace('.',',')+' s';$('cdN').value=String(CD.n);$('cdXem').checked=CD.xem;$('cdNhay').value=String(CD.nhay);
+ $('cdTomTat').textContent=String(CD.t).replace('.',',')+' s · đọc '+CD.n+' lần · '+(CD.xem?'xem kết quả':'tự lưu, quét liên tục')+(CD.nhay?' · '+(CD.nhay===2?'rất nhạy':'nhạy'):'');}
+$('cdT').oninput=()=>{CD.t=+$('cdT').value;cdLuu();};$('cdN').onchange=()=>{CD.n=+$('cdN').value;cdLuu();};$('cdXem').onchange=()=>{CD.xem=$('cdXem').checked;cdLuu();};$('cdNhay').onchange=()=>{CD.nhay=+$('cdNhay').value;cdLuu();};
 function cdMo(){cdHien();$('cdPanel').classList.remove('hide');if(L.stream)L.paused=true;}
 function cdDong(){$('cdPanel').classList.add('hide');if(L.stream&&$('liveRes').classList.contains('hide')){L.paused=false;L.hold=0;L.t0=0;}}
 $('btnCaiDat').onclick=cdMo;$('liveCd').onclick=cdMo;$('cdDong').onclick=cdDong;$('cdPanel').onclick=e=>{if(e.target.id==='cdPanel')cdDong();};
