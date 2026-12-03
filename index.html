@@ -599,12 +599,12 @@ function daSum(){daReadW();const T=structure(),c=DA.codes[DA.cur];const qs=c?Obj
 function daCodes(){const ks=Object.keys(DA.codes).sort();$('daCode').innerHTML=ks.length?ks.map(c=>'<option'+(c===DA.cur?' selected':'')+'>'+esc(c)+'</option>').join(''):'<option value="">(chưa có — thêm mã đề)</option>';daForm();}
 function daForm(){const c=DA.codes[DA.cur];if(!c){$('daForm').innerHTML='<p class="muted">Thêm mã đề để nhập đáp án.</p>';return;}
  const T=structure(),qs=o=>Object.keys(o).sort((a,b)=>(+a)-(+b));let h='';
- if(qs(T.I).length)h+='<div class="da-sec">Phần I</div>'+qs(T.I).map(q=>'<div class="da-q"><b>'+q+'</b>'+LET.slice(0,optN(q)).split('').map(L=>'<button type="button" data-i="'+q+'" data-v="'+L+'" class="'+((c.I[q]||'')===L?'on':'')+'">'+L+'</button>').join('')+'</div>').join('');
- if(qs(T.II).length)h+='<div class="da-sec">Phần II (bấm để đổi Đ ↔ S · ý chưa chọn Đ là SAI)</div>'+qs(T.II).map(q=>'<div class="da-q"><b>'+q+'</b>'+Array.from({length:yN(q)},(_,k)=>k).map(k=>{const v=((c.II[q]||[])[k]||'').toUpperCase();const dd=v==='D'||v==='Đ';return '<button type="button" data-ii="'+q+'" data-k="'+k+'" class="'+(dd?'on':'s')+'">'+(yN(q)===1?'':'abcd'[k])+(dd?' Đ':' S')+'</button>';}).join('')+'</div>').join('');
- if(qs(T.III).length)h+='<div class="da-sec">Phần III</div>'+qs(T.III).map(q=>'<div class="da-q"><b>'+q+'</b><input type="text" inputmode="decimal" data-iii="'+q+'" value="'+esc(c.III[q]||'')+'" placeholder="vd -2,5"></div>').join('');
+ if(qs(T.I).length)h+='<div class="da-sec">Phần I <label style="font-weight:normal;font-size:13px;margin-left:8px"><input type="checkbox" id="daMulti"'+(DA.multi?' checked':'')+'> câu có 2 đáp án đúng</label></div><p class="muted" style="margin:2px 0 6px;font-size:13px">Câu có 2 đáp án đúng: bật ô trên rồi bấm thêm chữ thứ 2 (vd A và C). Nút ★ = câu lỗi, cho điểm tất cả HS.</p>'+qs(T.I).map(q=>{const v=String(c.I[q]||'').toUpperCase();return '<div class="da-q"><b>'+q+'</b>'+LET.slice(0,optN(q)).split('').map(L=>'<button type="button" data-i="'+q+'" data-v="'+L+'" class="'+(v!=='*'&&v.indexOf(L)>=0?'on':'')+'">'+L+'</button>').join('')+'<button type="button" data-i="'+q+'" data-v="*" class="'+(v==='*'?'s':'')+'" title="Cho điểm tất cả">★</button></div>';}).join('');
+ if(qs(T.II).length)h+='<div class="da-sec">Phần II (bấm để đổi Đ → S → ★ · ý chưa chọn Đ là SAI · ★ = ý lỗi, cho điểm tất cả HS)</div>'+qs(T.II).map(q=>'<div class="da-q"><b>'+q+'</b>'+Array.from({length:yN(q)},(_,k)=>k).map(k=>{const v=((c.II[q]||[])[k]||'').toUpperCase();const dd=v==='D'||v==='Đ',st=v==='*';return '<button type="button" data-ii="'+q+'" data-k="'+k+'" class="'+(st?'':dd?'on':'s')+'">'+(yN(q)===1?'':'abcd'[k])+(st?' ★':dd?' Đ':' S')+'</button>';}).join('')+'</div>').join('');
+ if(qs(T.III).length)h+='<div class="da-sec">Phần III</div>'+qs(T.III).map(q=>'<div class="da-q"><b>'+q+'</b><input type="text" data-iii="'+q+'" value="'+esc(c.III[q]||'')+'" placeholder="-2,5 · 2,5;2,6 · *" style="width:150px"></div>').join('');
  $('daForm').innerHTML=h||'<p class="muted">Mẫu phiếu chưa có vùng Phần I/II/III.</p>';
- $('daForm').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const q=b.dataset.i;c.I[q]=c.I[q]===b.dataset.v?'':b.dataset.v;DA.dirty=true;daForm();});
- $('daForm').querySelectorAll('[data-ii]').forEach(b=>b.onclick=()=>{const q=b.dataset.ii,k=+b.dataset.k;c.II[q]=c.II[q]||Array(yN(q)).fill('');const v=(c.II[q][k]||'').toUpperCase();c.II[q][k]=(v==='D'||v==='Đ')?'S':'D';DA.dirty=true;daForm();daSum();});
+ $('daForm').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const q=b.dataset.i,L=b.dataset.v,cur=String(c.I[q]||'').toUpperCase();if(L==='*')c.I[q]=cur==='*'?'':'*';else if(DA.multi&&cur!=='*'){const s=cur.split('').filter(x=>/[A-H]/.test(x)),i=s.indexOf(L);if(i>=0)s.splice(i,1);else s.push(L);c.I[q]=s.sort().join('');}else c.I[q]=cur===L?'':L;DA.dirty=true;daForm();});if($('daMulti'))$('daMulti').onchange=e=>{DA.multi=e.target.checked;};
+ $('daForm').querySelectorAll('[data-ii]').forEach(b=>b.onclick=()=>{const q=b.dataset.ii,k=+b.dataset.k;c.II[q]=c.II[q]||Array(yN(q)).fill('');const v=(c.II[q][k]||'').toUpperCase();c.II[q][k]=!v?'D':(v==='D'||v==='Đ')?'S':v==='S'?'*':'D';DA.dirty=true;daForm();daSum();});
  $('daForm').querySelectorAll('[data-iii]').forEach(i=>i.oninput=()=>{c.III[i.dataset.iii]=i.value.trim().replace('.',',');DA.dirty=true;});}
 function daNorm(codes){const o={};Object.keys(codes).forEach(m=>{const c=codes[m];o[m]={I:Object.assign({},c.I),II:{},III:Object.assign({},c.III)};Object.keys(c.II||{}).forEach(q=>{const a=Array.from({length:yN(q)},(_,k)=>k).map(k=>{let v=String((c.II[q]||[])[k]||'').toUpperCase();return v==='Đ'?'D':v;});if(a.some(v=>v))o[m].II[q]=a.map(v=>v||'S');});});return o;}
 async function daSave(){daReadW();const codes=daNorm(DA.codes);const n=Object.keys(codes).length;if(!n){$('daMsg').innerHTML='<span class="bad">Chưa có mã đề nào.</span>';return;}
@@ -617,15 +617,16 @@ async function daSave(){daReadW();const codes=daNorm(DA.codes);const n=Object.ke
  catch(e){$('daMsg').innerHTML='<span class="bad">Không lưu được: '+esc(e.message)+'</span>';}
  $('daSave').disabled=false;}
 function thangHienTai(){if(mode()!=='C3')return S.prep.thangDiem||10;if(S.bai)return baiMax();const L=daLocal(),w=L.w||wDef(),c=Object.values(L.codes||{})[0]||{II:{}};const nII=Object.keys(c.II||{}).filter(q=>(c.II[q]||[]).some(v=>v)).length;return Math.round((w.tongI+w.tongIII+nII*Math.max(...w.ii))*100)/100;}
+function keyI(v){const s=String(v==null?'':v).trim().toUpperCase();if(/^(\*|TC|TẤT CẢ|TAT CA|ALL)$/.test(s))return '*';const L=[];s.split(/[\s,;\/|.\-()+&]+/).forEach(t=>{if(/^[A-H]+$/.test(t))t.split('').forEach(c=>{if(L.indexOf(c)<0)L.push(c);});});return L.sort().join('');}
 function gradeLocal(L,maDe,a){const k=(L.codes||{})[maDe];if(!k)return{error:'Mã đề '+maDe+' chưa có đáp án trên máy này.'};const w=L.w||wDef();a=a||{};
  const z=()=>({dung:0,sai:0,trong:0,loi:0}),tk={I:z(),II:z(),III:z()},ct=[];let p1=0,p2=0,p3=0;const r2=x=>Math.round(x*100)/100;
  const lim=(L.cau||{}),inN=(q,n)=>n==null||(+q>=1&&+q<=+n);const qI=Object.keys(k.I||{}).filter(q=>k.I[q]&&inN(q,lim.nI)),qII=Object.keys(k.II||{}).filter(q=>(k.II[q]||[]).some(v=>v)&&inN(q,lim.nII)),qIII=Object.keys(k.III||{}).filter(q=>String(k.III[q]||'').trim()&&inN(q,lim.nIII));
  const wI=w.dI!=null?w.dI:(qI.length?w.tongI/qI.length:0),wIII=w.dIII!=null?w.dIII:(qIII.length?w.tongIII/qIII.length:0);
- qI.forEach(q=>{const ans=k.I[q],got=String((a.I||{})[q]||'').toUpperCase();const kq=!got?'T':(got==='*'||got.length>1)?'L':got===ans?'D':'S';if(kq==='D')p1+=wI;tk.I[{D:'dung',S:'sai',T:'trong',L:'loi'}[kq]]++;ct.push(['I',q,got,ans,kq,kq==='D'?r2(wI):0]);});
- qII.forEach(q=>{const kL=yN(q),key=Array.from({length:kL},(_,i)=>(k.II[q]||[])[i]||''),got=(a.II||{})[q]||[];let n=0;const gs=[],as=[];for(let i=0;i<key.length;i++){let kk=String(key[i]||'').toUpperCase();if(kk==='Đ')kk='D';if(!kk)kk='S';const gg=String(got[i]||'').toUpperCase();as.push(kk||'?');gs.push(gg||'_');if(!gg)tk.II.trong++;else if(gg==='*')tk.II.loi++;else if(kk&&gg===kk){n++;tk.II.dung++;}else tk.II.sai++;}
+ qI.forEach(q=>{const ans=keyI(k.I[q]),got=String((a.I||{})[q]||'').toUpperCase();const kq=ans==='*'?'D':!got?'T':(got==='*'||got.length>1)?'L':(ans&&ans.indexOf(got)>=0)?'D':'S';if(kq==='D')p1+=wI;tk.I[{D:'dung',S:'sai',T:'trong',L:'loi'}[kq]]++;ct.push(['I',q,got,ans,kq,kq==='D'?r2(wI):0]);});
+ qII.forEach(q=>{const kL=yN(q),key=Array.from({length:kL},(_,i)=>(k.II[q]||[])[i]||''),got=(a.II||{})[q]||[];let n=0;const gs=[],as=[];for(let i=0;i<key.length;i++){let kk=String(key[i]||'').toUpperCase();if(kk==='Đ')kk='D';if(!kk)kk='S';const gg=String(got[i]||'').toUpperCase();as.push(kk||'?');gs.push(gg||'_');if(kk==='*'){n++;tk.II.dung++;}else if(!gg)tk.II.trong++;else if(gg==='*')tk.II.loi++;else if(kk&&gg===kk){n++;tk.II.dung++;}else tk.II.sai++;}
   const d=key.length===1?(n?(w.ds1!=null?+w.ds1:.25):0):(n>0?(w.ii[n-1]||0):0);p2+=d;ct.push(['II',q,gs.join(''),as.join(''),n+'/'+key.length,r2(d)]);});
  const same=(x,y)=>{const nx=parseFloat(String(x).replace(',','.')),ny=parseFloat(String(y).replace(',','.'));return !isNaN(nx)&&!isNaN(ny)?Math.abs(nx-ny)<1e-9:String(x).replace('.',',')===String(y).replace('.',',');};
- qIII.forEach(q=>{const ans=k.III[q],got=String((a.III||{})[q]||'');const kq=!got?'T':got[0]==='!'?'L':same(ans,got)?'D':'S';if(kq==='D')p3+=wIII;tk.III[{D:'dung',S:'sai',T:'trong',L:'loi'}[kq]]++;ct.push(['III',q,got,ans,kq,kq==='D'?r2(wIII):0]);});
+ qIII.forEach(q=>{const ans=k.III[q],got=String((a.III||{})[q]||'');const kq=String(ans).trim()==='*'?'D':!got?'T':got[0]==='!'?'L':String(ans).split(/\s*(?:;|\||\bHOAC\b|\bHOẶC\b)\s*/i).some(x=>x&&same(x,got))?'D':'S';if(kq==='D')p3+=wIII;tk.III[{D:'dung',S:'sai',T:'trong',L:'loi'}[kq]]++;ct.push(['III',q,got,ans,kq,kq==='D'?r2(wIII):0]);});
  const step={'0.1':.1,'0.25':.25,'0.5':.5}[w.lamTron],tot=p1+p2+p3,diem=step?r2(Math.round(tot/step)*step):r2(tot);
  const tong={dung:0,sai:0,trong:0,loi:0};['I','II','III'].forEach(p=>Object.keys(tong).forEach(f=>tong[f]+=tk[p][f]));
  return{diem,p1:r2(p1),p2:r2(p2),p3:r2(p3),tk,tong,chiTiet:ct};}
@@ -846,7 +847,7 @@ async function dapAnMau(){const T=structure(),qs=o=>Object.keys(o).sort((a,b)=>(
   XLSX.writeFile(wb,'MAU_DAP_AN.xlsx');}
  catch(e){const csv='﻿'+hang.map(r=>r.map(v=>'"'+v+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='MAU_DAP_AN_NGANG.csv';document.body.appendChild(a);a.click();a.remove();}}
 function vnHoa(v){return String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toUpperCase().trim();}
-function dsTF(v){return vnHoa(v).replace(/[^A-Z01]/g,'').split('').map(c=>/[DT1]/.test(c)?'D':/[SF0]/.test(c)?'S':'').filter(Boolean);}
+function dsTF(v){return vnHoa(v).replace(/[^A-Z01*]/g,'').split('').map(c=>c==='*'?'*':/[DT1]/.test(c)?'D':/[SF0]/.test(c)?'S':'').filter(Boolean);}
 function normMa(v){const s=cellT(v);if(!s)return'';const t=vnHoa(s).replace(/^(MA ?DE|DE|MD)\s*[_\-:.#]*\s*/,'');return /^\d+$/.test(t)?t:s;}
 /* Nhận dạng tên câu: "1"→I.1 · "1a"→II.1 ý a · "TLN1"→III.1 · "I.1","II.2","III.3","P1-5"… ; P mặc định theo phần đang đọc */
 function cauKey(x,Pdef){x=vnHoa(x).replace(/\s+/g,' ');if(!x)return null;let m;
@@ -855,7 +856,7 @@ function cauKey(x,Pdef){x=vnHoa(x).replace(/\s+/g,' ');if(!x)return null;let m;
  if((m=x.match(/^(?:CAU ?)?(\d+)\s*[.\-_)]?\s*([A-D])$/)))return{P:'II',q:String(+m[1]),k:'ABCD'.indexOf(m[2])};
  if((m=x.match(/^(?:CAU ?)?(\d+)$/)))return{P:Pdef||'I',q:String(+m[1]),k:null};return null;}
 function datDA(codes,m,o,v){if(v===''||v==null||!m)return;const s=typeof v==='number'?String(v):cellT(v);if(!s)return;const c=codes[m]=codes[m]||{I:{},II:{},III:{}};
- if(o.P==='I'){const L=vnHoa(s).slice(0,1);if(/[A-H]/.test(L))c.I[o.q]=L;}
+ if(o.P==='I'){const L=keyI(s);if(L)c.I[o.q]=L;}
  else if(o.P==='II'){const a=dsTF(s);if(!a.length)return;if(o.k==null&&a.length===1){c.II[o.q]=[a[0]];return;}c.II[o.q]=c.II[o.q]||['','','',''];if(o.k!=null)c.II[o.q][o.k]=a[0];else [0,1,2,3].forEach(i=>c.II[o.q][i]=a[i]||'S');}
  else c.III[o.q]=s.replace('.',',');}
 /* File dọc KHÔNG có dòng PHẦN: mỗi phần đánh lại từ câu 1 → tách khối khi số câu quay về; đoán phần theo đáp án */
@@ -866,8 +867,8 @@ function khoiTuDong(rows){const B=[];let cur=null,prev=0;
   if(tl)cur.tl=true;cur.rows.push({n,k:suf?'ABCD'.indexOf(suf):null,vals:r.vals});prev=n;});
  const off={I:0,II:0,III:0},out=[];
  B.forEach(b=>{const v=[];b.rows.forEach(x=>x.vals.forEach(t=>{const s=vnHoa(cellT(t));if(s)v.push(s);}));if(!v.length)return;
-  let P='I';if(b.tl||v.every(t=>/^-?\d*[.,]?\d+$/.test(t)))P='III';else if(b.rows.some(x=>x.k!=null))P='II';
-  else if(v.every(t=>/^[DSTF01]{4}$/.test(t.replace(/\s/g,''))))P='II';else if(v.every(t=>/^[DS]$/.test(t))&&v.some(t=>t==='S'))P='II';
+  let P='I';if(b.tl||v.every(t=>/^-?\d*[.,]?\d+(\s*[;|]\s*-?\d*[.,]?\d+)*$/.test(t)))P='III';else if(b.rows.some(x=>x.k!=null))P='II';
+  else if(v.every(t=>/^[DSTF01*]{4}$/.test(t.replace(/\s/g,''))))P='II';else if(v.every(t=>/^[DS]$/.test(t))&&v.some(t=>t==='S'))P='II';
   let mx=off[P];b.rows.forEach(x=>{const q=x.n+off[P];mx=Math.max(mx,q);out.push({o:{P,q:String(q),k:x.k},vals:x.vals});});off[P]=mx;});
  return out;}
 function docDapAn(data){
