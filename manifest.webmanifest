@@ -1,7 +1,7 @@
 {
- "name": "US78 Quét Chấm",
- "short_name": "US78",
- "description": "Chấm trắc nghiệm bằng điện thoại – tác giả Uyên Sinh",
+ "name": "SmartExam NK – Quét chấm",
+ "short_name": "SmartExam",
+ "description": "Chấm trắc nghiệm bằng điện thoại – tác giả Huỳnh Ngọc Thảo Uyên",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
